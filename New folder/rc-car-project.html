@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RC Car Project - Arduino Wireless Control</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Custom Cursor */
+        #custom-cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+            mix-blend-mode: difference;
+        }
+
+        /* Mouse Trail */
+        #mouse-trail {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            background: rgba(102, 126, 234, 0.6);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transition: all 0.3s ease;
+        }
+
+        /* Floating Background Elements */
+        .floating-bg {
+            position: fixed;
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(100px, 100px) rotate(360deg); }
+        }
+
+        .rc-car-hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+        }
+        .car-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 60px 0;
+        }
+        .car-image {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        .car-image:hover {
+            transform: translateY(-10px);
+        }
+        .car-image img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+        .car-image h3 {
+            padding: 20px;
+            margin: 0;
+            background: white;
+            color: #333;
+        }
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            margin: 40px 0;
+            transition: transform 0.3s ease;
+        }
+        .back-button:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div id="custom-cursor"></div>
+    
+    <!-- Mouse Trail -->
+    <div id="mouse-trail"></div>
+    
+    <!-- Floating Background Elements -->
+    <div id="floating-bg-1" class="floating-bg" style="left: -184.299px; top: -169.155px; transform: scale(1.1);"></div>
+    <div id="floating-bg-2" class="floating-bg" style="right: 144.8px; bottom: 145.55px; transform: scale(1) rotate(-4.9deg);"></div>
+    <div id="floating-bg-3" class="floating-bg" style="left: 102.4px; top: 104.65px; opacity: 0.6;"></div>
+
+    <!-- Back Button -->
+    <div class="container" style="padding-top: 40px;">
+        <a href="index.html" class="back-button">
+            ← Back to Portfolio
+        </a>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="rc-car-hero">
+        <div class="container">
+            <h1>🚗 RC Car Project</h1>
+            <p>Custom-built wireless remote control car with Arduino microcontroller, featuring advanced motor control, speed management, and real-time monitoring capabilities.</p>
+        </div>
+    </section>
+
+    <!-- Car Gallery -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h3 class="section-title">Circuit & Wiring Diagrams</h3>
+                <div class="section-divider"></div>
+                <p class="section-description">Detailed electrical schematics and connection diagrams for the RC car project</p>
+            </div>
+            
+            <div class="car-gallery">
+                <div class="car-image">
+                    <div class="wiring-diagram" style="background: #f8f9fa; padding: 20px; height: 250px; display: flex; align-items: center; justify-content: center;">
+                        <svg width="200" height="200" viewBox="0 0 200 200">
+                            <!-- Arduino Board -->
+                            <rect x="80" y="80" width="40" height="60" fill="#00979c" stroke="#333" stroke-width="2"/>
+                            <text x="100" y="105" text-anchor="middle" fill="white" font-size="8">ARDUINO</text>
+                            <text x="100" y="115" text-anchor="middle" fill="white" font-size="6">NANO</text>
+                            
+                            <!-- L298N Motor Driver -->
+                            <rect x="20" y="20" width="50" height="30" fill="#ff6b35" stroke="#333" stroke-width="2"/>
+                            <text x="45" y="35" text-anchor="middle" fill="white" font-size="8">L298N</text>
+                            <text x="45" y="45" text-anchor="middle" fill="white" font-size="6">DRIVER</text>
+                            
+                            <!-- Motors -->
+                            <circle cx="30" cy="150" r="15" fill="#4ecdc4" stroke="#333" stroke-width="2"/>
+                            <text x="30" y="155" text-anchor="middle" fill="white" font-size="8">M1</text>
+                            <circle cx="70" cy="150" r="15" fill="#4ecdc4" stroke="#333" stroke-width="2"/>
+                            <text x="70" y="155" text-anchor="middle" fill="white" font-size="8">M2</text>
+                            
+                            <!-- RF Receiver -->
+                            <rect x="140" y="80" width="30" height="20" fill="#45b7d1" stroke="#333" stroke-width="2"/>
+                            <text x="155" y="92" text-anchor="middle" fill="white" font-size="6">RF</text>
+                            
+                            <!-- Battery -->
+                            <rect x="140" y="20" width="30" height="20" fill="#96ceb4" stroke="#333" stroke-width="2"/>
+                            <text x="155" y="32" text-anchor="middle" fill="white" font-size="6">BAT</text>
+                            
+                            <!-- Wire Connections -->
+                            <line x1="70" y1="35" x2="100" y2="80" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+                            <line x1="70" y1="45" x2="100" y2="100" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+                            <line x1="70" y1="50" x2="100" y2="120" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+                            <line x1="45" y1="50" x2="30" y2="135" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+                            <line x1="45" y1="50" x2="70" y2="135" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+                            <line x1="120" y2="90" x2="140" y2="90" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+                            <line x1="120" y2="110" x2="140" y2="30" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+                            
+                            <!-- Arrow marker -->
+                            <defs>
+                                <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                    <polygon points="0 0, 10 3.5, 0 7" fill="#333"/>
+                                </marker>
+                            </defs>
+                        </svg>
+                    </div>
+                    <h3>Main Circuit Diagram</h3>
+                </div>
+                <div class="car-image">
+                    <div class="wiring-diagram" style="background: #f8f9fa; padding: 20px; height: 250px; display: flex; align-items: center; justify-content: center;">
+                        <svg width="200" height="200" viewBox="0 0 200 200">
+                            <!-- Pin Layout -->
+                            <rect x="20" y="20" width="160" height="160" fill="#f8f9fa" stroke="#333" stroke-width="2"/>
+                            <text x="100" y="40" text-anchor="middle" fill="#333" font-size="12" font-weight="bold">Arduino Nano Pin Connections</text>
+                            
+                            <!-- Arduino Pins -->
+                            <rect x="30" y="60" width="140" height="100" fill="#00979c" stroke="#333" stroke-width="1"/>
+                            
+                            <!-- Pin Labels -->
+                            <text x="40" y="80" fill="white" font-size="8">D2 (CE)</text>
+                            <text x="40" y="95" fill="white" font-size="8">D3 (CSN)</text>
+                            <text x="40" y="110" fill="white" font-size="8">D4 (LED)</text>
+                            <text x="40" y="125" fill="white" font-size="8">D5 (M1 PWM)</text>
+                            <text x="40" y="140" fill="white" font-size="8">D6 (M1 DIR)</text>
+                            
+                            <text x="120" y="80" fill="white" font-size="8">D9 (M2 PWM)</text>
+                            <text x="120" y="95" fill="white" font-size="8">D10 (M2 DIR)</text>
+                            <text x="120" y="110" fill="white" font-size="8">D11 (MOSI)</text>
+                            <text x="120" y="125" fill="white" font-size="8">D12 (MISO)</text>
+                            <text x="120" y="140" fill="white" font-size="8">D13 (SCK)</text>
+                            
+                            <!-- A0 Pin -->
+                            <text x="40" y="155" fill="white" font-size="8">A0 (BAT)</text>
+                            
+                            <!-- Power Pins -->
+                            <text x="120" y="155" fill="white" font-size="8">5V, GND</text>
+                        </svg>
+                    </div>
+                    <h3>Pin Configuration</h3>
+                </div>
+                <div class="car-image">
+                    <div class="wiring-diagram" style="background: #f8f9fa; padding: 20px; height: 250px; display: flex; align-items: center; justify-content: center;">
+                        <svg width="200" height="200" viewBox="0 0 200 200">
+                            <!-- L298N Motor Driver -->
+                            <rect x="20" y="20" width="160" height="160" fill="#ff6b35" stroke="#333" stroke-width="2"/>
+                            <text x="100" y="40" text-anchor="middle" fill="white" font-size="12" font-weight="bold">L298N Motor Driver</text>
+                            
+                            <!-- Input Pins -->
+                            <rect x="30" y="60" width="20" height="10" fill="#333"/>
+                            <text x="40" y="68" text-anchor="middle" fill="white" font-size="6">ENA</text>
+                            <rect x="30" y="80" width="20" height="10" fill="#333"/>
+                            <text x="40" y="88" text-anchor="middle" fill="white" font-size="6">IN1</text>
+                            <rect x="30" y="100" width="20" height="10" fill="#333"/>
+                            <text x="40" y="108" text-anchor="middle" fill="white" font-size="6">IN2</text>
+                            
+                            <rect x="30" y="130" width="20" height="10" fill="#333"/>
+                            <text x="40" y="138" text-anchor="middle" fill="white" font-size="6">ENB</text>
+                            <rect x="30" y="150" width="20" height="10" fill="#333"/>
+                            <text x="40" y="158" text-anchor="middle" fill="white" font-size="6">IN3</text>
+                            <rect x="30" y="170" width="20" height="10" fill="#333"/>
+                            <text x="40" y="178" text-anchor="middle" fill="white" font-size="6">IN4</text>
+                            
+                            <!-- Output Pins -->
+                            <rect x="150" y="60" width="20" height="10" fill="#333"/>
+                            <text x="160" y="68" text-anchor="middle" fill="white" font-size="6">OUT1</text>
+                            <rect x="150" y="80" width="20" height="10" fill="#333"/>
+                            <text x="160" y="88" text-anchor="middle" fill="white" font-size="6">OUT2</text>
+                            
+                            <rect x="150" y="130" width="20" height="10" fill="#333"/>
+                            <text x="160" y="138" text-anchor="middle" fill="white" font-size="6">OUT3</text>
+                            <rect x="150" y="150" width="20" height="10" fill="#333"/>
+                            <text x="160" y="158" text-anchor="middle" fill="white" font-size="6">OUT4</text>
+                            
+                            <!-- Power Pins -->
+                            <text x="100" y="110" text-anchor="middle" fill="white" font-size="8">VCC (5V)</text>
+                            <text x="100" y="125" text-anchor="middle" fill="white" font-size="8">VM (12V)</text>
+                            <text x="100" y="140" text-anchor="middle" fill="white" font-size="8">GND</text>
+                        </svg>
+                    </div>
+                    <h3>Motor Driver Layout</h3>
+                </div>
+                <div class="car-image">
+                    <div class="wiring-diagram" style="background: #f8f9fa; padding: 20px; height: 250px; display: flex; align-items: center; justify-content: center;">
+                        <svg width="200" height="200" viewBox="0 0 200 200">
+                            <!-- Power Distribution -->
+                            <rect x="20" y="20" width="160" height="160" fill="#96ceb4" stroke="#333" stroke-width="2"/>
+                            <text x="100" y="40" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Power Distribution</text>
+                            
+                            <!-- Battery -->
+                            <rect x="80" y="60" width="40" height="20" fill="#ff6b6b" stroke="#333" stroke-width="2"/>
+                            <text x="100" y="72" text-anchor="middle" fill="white" font-size="8">LiPo</text>
+                            <text x="100" y="82" text-anchor="middle" fill="white" font-size="6">11.1V</text>
+                            
+                            <!-- Voltage Regulator -->
+                            <rect x="80" y="100" width="40" height="15" fill="#4ecdc4" stroke="#333" stroke-width="2"/>
+                            <text x="100" y="109" text-anchor="middle" fill="white" font-size="6">5V Reg</text>
+                            
+                            <!-- Arduino Power -->
+                            <rect x="30" y="130" width="30" height="15" fill="#00979c" stroke="#333" stroke-width="2"/>
+                            <text x="45" y="139" text-anchor="middle" fill="white" font-size="6">Arduino</text>
+                            
+                            <!-- Motor Power -->
+                            <rect x="140" y="130" width="30" height="15" fill="#ff6b35" stroke="#333" stroke-width="2"/>
+                            <text x="155" y="139" text-anchor="middle" fill="white" font-size="6">Motors</text>
+                            
+                            <!-- Power Lines -->
+                            <line x1="100" y1="80" x2="100" y2="100" stroke="#333" stroke-width="2"/>
+                            <line x1="100" y1="115" x2="45" y2="130" stroke="#333" stroke-width="2"/>
+                            <line x1="100" y1="115" x2="155" y2="130" stroke="#333" stroke-width="2"/>
+                            
+                            <!-- Labels -->
+                            <text x="100" y="95" text-anchor="middle" fill="white" font-size="6">12V</text>
+                            <text x="100" y="125" text-anchor="middle" fill="white" font-size="6">5V</text>
+                        </svg>
+                    </div>
+                    <h3>Power System</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section section-alt">
+        <div class="container">
+            <div class="section-header">
+                <h3 class="section-title">Key Features</h3>
+                <div class="section-divider"></div>
+                <p class="section-description">Advanced capabilities that make this RC car stand out</p>
+            </div>
+            
+            <div class="skills-grid">
+                <div class="card skill-card">
+                    <div class="card-header">
+                        <h4>🚀 Wireless Control</h4>
+                    </div>
+                    <div class="card-content">
+                        <p>2.4GHz radio frequency control with 100+ meter range and low latency response</p>
+                    </div>
+                </div>
+                
+                <div class="card skill-card">
+                    <div class="card-header">
+                        <h4>⚡ High Performance</h4>
+                    </div>
+                    <div class="card-content">
+                        <p>Dual motor setup with PWM speed control reaching speeds up to 25 km/h</p>
+                    </div>
+                </div>
+                
+                <div class="card skill-card">
+                    <div class="card-header">
+                        <h4>🤖 Arduino Control</h4>
+                    </div>
+                    <div class="card-content">
+                        <p>Arduino Nano microcontroller with custom firmware for precise motor control</p>
+                    </div>
+                </div>
+                
+                <div class="card skill-card">
+                    <div class="card-header">
+                        <h4>📊 Real-time Monitoring</h4>
+                    </div>
+                    <div class="card-content">
+                        <p>Battery level monitoring, speed feedback, and status indicators</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technical Specifications -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h3 class="section-title">Technical Specifications</h3>
+                <div class="section-divider"></div>
+                <p class="section-description">Detailed specifications of the RC car components and performance</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-content">
+                    <h4>Component Specifications:</h4>
+                    <ul>
+                        <li><strong>Microcontroller:</strong> Arduino Nano (ATmega328P, 16MHz, 32KB Flash)</li>
+                        <li><strong>Motors:</strong> Dual DC Motors (12V, 300RPM, 2A each)</li>
+                        <li><strong>Motor Driver:</strong> L298N (Dual H-bridge, 2A per channel)</li>
+                        <li><strong>Power Supply:</strong> LiPo Battery (11.1V, 2200mAh, 25C)</li>
+                        <li><strong>Control Range:</strong> 2.4GHz RF (100+ meters, 6 channels)</li>
+                        <li><strong>Speed Control:</strong> PWM (0-255 levels, smooth acceleration)</li>
+                        <li><strong>Chassis:</strong> Custom 3D printed, lightweight ABS</li>
+                        <li><strong>Wheels:</strong> Rubber Tires (65mm diameter, off-road grip)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Arduino Code Section -->
+    <section class="section section-alt">
+        <div class="container">
+            <div class="section-header">
+                <h3 class="section-title">Arduino Code</h3>
+                <div class="section-divider"></div>
+                <p class="section-description">Complete Arduino sketch for RC car control</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-content">
+                    <h4>RC Car Control - Arduino Sketch</h4>
+                    <pre style="background: #1e1e1e; color: #d4d4d4; padding: 20px; border-radius: 8px; overflow-x: auto;">
+/*
+ * RC Car Control - Arduino Sketch
+ * 
+ * Wireless remote control car with dual motor control,
+ * speed management, and real-time monitoring.
+ * 
+ * Hardware Requirements:
+ * - Arduino Nano
+ * - 2x DC Motors with L298N driver
+ * - 2.4GHz RF receiver (nRF24L01)
+ * - LiPo battery (11.1V)
+ * - Custom chassis and wheels
+ * 
+ * Pin Connections:
+ * - Left Motor: D5 (PWM), D6 (Direction)
+ * - Right Motor: D9 (PWM), D10 (Direction)
+ * - RF Receiver: D2 (CE), D3 (CSN), D11 (MOSI), D12 (MISO), D13 (SCK)
+ * - Status LED: D4
+ * - Battery Monitor: A0
+ * 
+ * Created by: Mohammed Nazeef
+ * Date: 2024
+ */
+
+#include &lt;RF24.h&gt;
+#include &lt;SPI.h&gt;
+
+// Pin definitions
+#define LEFT_MOTOR_PWM 5
+#define LEFT_MOTOR_DIR 6
+#define RIGHT_MOTOR_PWM 9
+#define RIGHT_MOTOR_DIR 10
+#define STATUS_LED 4
+#define BATTERY_MONITOR A0
+
+// RF24 setup
+RF24 radio(2, 3); // CE, CSN pins
+const uint64_t address = 0xF0F0F0F0E1LL;
+
+// Control structure
+struct RCData {
+  byte throttle;    // 0-255
+  byte steering;    // 0-255
+  byte mode;        // 0=stop, 1=forward, 2=reverse
+  byte speed;       // 0-255
+};
+
+RCData rcData;
+int currentSpeed = 0;
+int targetSpeed = 0;
+bool isMoving = false;
+
+void setup() {
+  // Initialize serial communication
+  Serial.begin(9600);
+  Serial.println("RC Car Starting...");
+  
+  // Configure motor pins
+  pinMode(LEFT_MOTOR_PWM, OUTPUT);
+  pinMode(LEFT_MOTOR_DIR, OUTPUT);
+  pinMode(RIGHT_MOTOR_PWM, OUTPUT);
+  pinMode(RIGHT_MOTOR_DIR, OUTPUT);
+  pinMode(STATUS_LED, OUTPUT);
+  
+  // Initialize RF24
+  if (!radio.begin()) {
+    Serial.println("RF24 initialization failed!");
+    while (1) {
+      digitalWrite(STATUS_LED, HIGH);
+      delay(100);
+      digitalWrite(STATUS_LED, LOW);
+      delay(100);
+    }
+  }
+  
+  radio.openReadingPipe(1, address);
+  radio.setPALevel(RF24_PA_LOW);
+  radio.startListening();
+  
+  // Initial stop
+  stopMotors();
+  
+  Serial.println("RC Car ready! Waiting for controller...");
+  digitalWrite(STATUS_LED, HIGH);
+}
+
+void loop() {
+  // Check for RF data
+  if (radio.available()) {
+    radio.read(&rcData, sizeof(rcData));
+    processRCData();
+    digitalWrite(STATUS_LED, HIGH);
+  } else {
+    digitalWrite(STATUS_LED, LOW);
+    // Safety: stop if no signal
+    if (isMoving) {
+      stopMotors();
+      isMoving = false;
+    }
+  }
+  
+  // Smooth speed control
+  if (currentSpeed != targetSpeed) {
+    if (currentSpeed < targetSpeed) {
+      currentSpeed++;
+    } else {
+      currentSpeed--;
+    }
+    updateMotorSpeeds();
+  }
+  
+  // Battery monitoring
+  checkBattery();
+  
+  delay(20); // 50Hz control loop
+}
+
+void processRCData() {
+  // Process throttle (forward/backward)
+  if (rcData.throttle > 128) {
+    // Forward
+    targetSpeed = map(rcData.throttle, 128, 255, 0, rcData.speed);
+    isMoving = true;
+  } else if (rcData.throttle < 128) {
+    // Backward
+    targetSpeed = -map(rcData.throttle, 0, 128, rcData.speed, 0);
+    isMoving = true;
+  } else {
+    // Stop
+    targetSpeed = 0;
+    isMoving = false;
+  }
+  
+  // Debug output
+  Serial.print("Throttle: ");
+  Serial.print(rcData.throttle);
+  Serial.print(" | Speed: ");
+  Serial.print(currentSpeed);
+  Serial.print(" | Battery: ");
+  Serial.println(getBatteryVoltage());
+}
+
+void updateMotorSpeeds() {
+  if (currentSpeed > 0) {
+    // Forward
+    digitalWrite(LEFT_MOTOR_DIR, HIGH);
+    digitalWrite(RIGHT_MOTOR_DIR, HIGH);
+    analogWrite(LEFT_MOTOR_PWM, abs(currentSpeed));
+    analogWrite(RIGHT_MOTOR_PWM, abs(currentSpeed));
+  } else if (currentSpeed < 0) {
+    // Backward
+    digitalWrite(LEFT_MOTOR_DIR, LOW);
+    digitalWrite(RIGHT_MOTOR_DIR, LOW);
+    analogWrite(LEFT_MOTOR_PWM, abs(currentSpeed));
+    analogWrite(RIGHT_MOTOR_PWM, abs(currentSpeed));
+  } else {
+    // Stop
+    stopMotors();
+  }
+}
+
+void stopMotors() {
+  analogWrite(LEFT_MOTOR_PWM, 0);
+  analogWrite(RIGHT_MOTOR_PWM, 0);
+  currentSpeed = 0;
+  targetSpeed = 0;
+}
+
+void checkBattery() {
+  float voltage = getBatteryVoltage();
+  if (voltage < 10.0) {
+    // Low battery warning
+    digitalWrite(STATUS_LED, HIGH);
+    delay(100);
+    digitalWrite(STATUS_LED, LOW);
+    delay(100);
+  }
+}
+
+float getBatteryVoltage() {
+  int rawValue = analogRead(BATTERY_MONITOR);
+  float voltage = (rawValue * 5.0 / 1024.0) * 3.0; // Voltage divider
+  return voltage;
+}</pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Project Details -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h3 class="section-title">Project Details</h3>
+                <div class="section-divider"></div>
+                <p class="section-description">Comprehensive information about the RC car project</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h4>Project Overview</h4>
+                </div>
+                <div class="card-content">
+                    <p>This RC car project demonstrates advanced robotics concepts including wireless communication, motor control, and embedded systems programming. The car features a custom 3D-printed chassis, dual motor differential drive, and real-time control via a 2.4GHz radio frequency transmitter.</p>
+                    
+                    <h5>Key Achievements:</h5>
+                    <ul>
+                        <li>Successfully implemented wireless control with 100+ meter range</li>
+                        <li>Developed smooth motor control with PWM speed regulation</li>
+                        <li>Integrated battery monitoring and low-battery protection</li>
+                        <li>Created custom 3D-printed chassis and mounting system</li>
+                        <li>Achieved speeds up to 25 km/h with stable control</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <h4 class="footer-title">RC Car Project</h4>
+                <p class="footer-subtitle">Arduino Wireless Control System</p>
+                <div class="footer-divider"></div>
+                <p class="footer-copyright">© 2024 Mohammed Nazeef. All rights reserved. Built with Arduino, C++, and custom electronics.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Custom Cursor and Mouse Trail Effects
+        document.addEventListener('DOMContentLoaded', function() {
+            const cursor = document.getElementById('custom-cursor');
+            const trail = document.getElementById('mouse-trail');
+            const floatingBgs = document.querySelectorAll('.floating-bg');
+            
+            let mouseX = 0;
+            let mouseY = 0;
+            let trailX = 0;
+            let trailY = 0;
+            
+            // Mouse move event
+            document.addEventListener('mousemove', function(e) {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                
+                // Update cursor position
+                cursor.style.left = mouseX + 'px';
+                cursor.style.top = mouseY + 'px';
+                
+                // Add rotation effect
+                const rotation = Math.atan2(mouseY - window.innerHeight / 2, mouseX - window.innerWidth / 2) * 180 / Math.PI;
+                cursor.style.transform = `scale(1) rotate(${rotation}deg)`;
+            });
+            
+            // Mouse trail animation
+            function animateTrail() {
+                trailX += (mouseX - trailX) * 0.1;
+                trailY += (mouseY - trailY) * 0.1;
+                
+                trail.style.left = trailX + 'px';
+                trail.style.top = trailY + 'px';
+                
+                requestAnimationFrame(animateTrail);
+            }
+            animateTrail();
+            
+            // Floating background animation
+            floatingBgs.forEach((bg, index) => {
+                setInterval(() => {
+                    const x = Math.random() * window.innerWidth;
+                    const y = Math.random() * window.innerHeight;
+                    const scale = 0.5 + Math.random() * 1;
+                    const rotation = Math.random() * 360;
+                    
+                    bg.style.left = x + 'px';
+                    bg.style.top = y + 'px';
+                    bg.style.transform = `scale(${scale}) rotate(${rotation}deg)`;
+                }, 5000 + index * 1000);
+            });
+            
+            // Add hover effects to interactive elements
+            const interactiveElements = document.querySelectorAll('a, button, .card, .car-image');
+            interactiveElements.forEach(element => {
+                element.addEventListener('mouseenter', () => {
+                    cursor.style.transform = 'scale(1.5)';
+                    cursor.style.background = 'linear-gradient(135deg, #ff6b6b, #ee5a24)';
+                });
+                
+                element.addEventListener('mouseleave', () => {
+                    cursor.style.transform = 'scale(1)';
+                    cursor.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

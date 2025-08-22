@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arduino Line Following Robot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            padding: 2rem;
+        }
+
+        .robot-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .robot-container {
+            position: relative;
+            width: 400px;
+            height: 300px;
+            margin: 0 auto;
+            background: #ecf0f1;
+            border-radius: 15px;
+            border: 3px solid #34495e;
+            overflow: hidden;
+        }
+
+        .robot-body {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 120px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border-radius: 20px;
+            border: 3px solid #2c3e50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .sensor {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #e74c3c;
+            border-radius: 50%;
+            border: 2px solid #c0392b;
+        }
+
+        .sensor.left {
+            top: 40%;
+            left: 10%;
+        }
+
+        .sensor.center {
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .sensor.right {
+            top: 40%;
+            right: 10%;
+        }
+
+        .wheel {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #2c3e50;
+            border-radius: 50%;
+            border: 3px solid #34495e;
+            bottom: 10%;
+        }
+
+        .wheel.left {
+            left: 15%;
+        }
+
+        .wheel.right {
+            right: 15%;
+        }
+
+        .path-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: #2c3e50;
+            border-radius: 4px;
+        }
+
+        .status-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 15px;
+            height: 15px;
+            background: #27ae60;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .controls-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .control-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #e74c3c;
+        }
+
+        .control-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .control-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .control-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .specs-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 2rem;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .spec-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .spec-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .spec-icon {
+            font-size: 1.2rem;
+        }
+
+        .spec-description {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .code-preview {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 1.5rem;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin-top: 1rem;
+        }
+
+        .code-keyword {
+            color: #3498db;
+        }
+
+        .code-string {
+            color: #e74c3c;
+        }
+
+        .code-comment {
+            color: #7f8c8d;
+        }
+
+        @media (max-width: 768px) {
+            .robot-container {
+                width: 300px;
+                height: 250px;
+            }
+            
+            .robot-body {
+                width: 150px;
+                height: 90px;
+                font-size: 1rem;
+            }
+            
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .specs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🤖 Arduino Line Following Robot</div>
+            <div class="subtitle">Autonomous Navigation System</div>
+        </div>
+
+        <div class="main-content">
+            <div class="robot-section">
+                <h2 style="margin-bottom: 2rem; color: #333;">Robot Visualization</h2>
+                <div class="robot-container">
+                    <div class="status-indicator"></div>
+                    <div class="sensor left"></div>
+                    <div class="sensor center"></div>
+                    <div class="sensor right"></div>
+                    <div class="robot-body">ARDUINO</div>
+                    <div class="wheel left"></div>
+                    <div class="wheel right"></div>
+                    <div class="path-line"></div>
+                </div>
+            </div>
+
+            <div class="controls-section">
+                <h2 style="margin-bottom: 2rem; color: #333;">System Status</h2>
+                <div class="controls-grid">
+                    <div class="control-card">
+                        <div class="control-icon">📡</div>
+                        <div class="control-title">IR Sensor Status</div>
+                        <div class="control-value">Active</div>
+                    </div>
+                    <div class="control-card">
+                        <div class="control-icon">⚡</div>
+                        <div class="control-title">Battery Level</div>
+                        <div class="control-value">85%</div>
+                    </div>
+                    <div class="control-card">
+                        <div class="control-icon">🎯</div>
+                        <div class="control-title">Path Detection</div>
+                        <div class="control-value">Line Found</div>
+                    </div>
+                    <div class="control-card">
+                        <div class="control-icon">🔄</div>
+                        <div class="control-title">Motor Speed</div>
+                        <div class="control-value">75 RPM</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="specs-section">
+                <h2 style="margin-bottom: 2rem; color: #333;">Technical Specifications</h2>
+                <div class="specs-grid">
+                    <div class="spec-item">
+                        <div class="spec-title">
+                            <span class="spec-icon">🔧</span>
+                            Hardware Components
+                        </div>
+                        <div class="spec-description">
+                            Arduino Uno, IR sensors (3x), DC motors (2x), L298N motor driver, chassis, wheels, battery pack
+                        </div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-title">
+                            <span class="spec-icon">💻</span>
+                            Programming
+                        </div>
+                        <div class="spec-description">
+                            C++ with Arduino IDE, PID control algorithm, sensor calibration, motor control functions
+                        </div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-title">
+                            <span class="spec-icon">🎯</span>
+                            Navigation
+                        </div>
+                        <div class="spec-description">
+                            Real-time line detection, adaptive speed control, obstacle avoidance, path correction
+                        </div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-title">
+                            <span class="spec-icon">⚡</span>
+                            Performance
+                        </div>
+                        <div class="spec-description">
+                            Response time: <50ms, Speed: 0-100 RPM, Battery life: 2-3 hours, Accuracy: 95%
+                        </div>
+                    </div>
+                </div>
+
+                <div class="code-preview">
+                    <div style="margin-bottom: 1rem; color: #3498db;">// Main Control Loop</div>
+                    <div><span class="code-keyword">void</span> <span class="code-string">loop</span>() {</div>
+                    <div style="margin-left: 20px;">
+                        <div><span class="code-comment">// Read sensor values</span></div>
+                        <div><span class="code-keyword">int</span> leftSensor = <span class="code-string">digitalRead</span>(LEFT_SENSOR);</div>
+                        <div><span class="code-keyword">int</span> centerSensor = <span class="code-string">digitalRead</span>(CENTER_SENSOR);</div>
+                        <div><span class="code-keyword">int</span> rightSensor = <span class="code-string">digitalRead</span>(RIGHT_SENSOR);</div>
+                        <div style="margin-top: 10px;"><span class="code-comment">// Determine direction</span></div>
+                        <div><span class="code-keyword">if</span> (centerSensor == <span class="code-string">LOW</span>) {</div>
+                        <div style="margin-left: 20px;">moveForward();</div>
+                        <div>} <span class="code-keyword">else if</span> (leftSensor == <span class="code-string">LOW</span>) {</div>
+                        <div style="margin-left: 20px;">turnLeft();</div>
+                        <div>} <span class="code-keyword">else if</span> (rightSensor == <span class="code-string">LOW</span>) {</div>
+                        <div style="margin-left: 20px;">turnRight();</div>
+                        <div>}</div>
+                    </div>
+                    <div>}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+
+
+
+
+
